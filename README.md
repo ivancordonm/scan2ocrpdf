@@ -20,6 +20,20 @@ Nota: la primera ejecución de `pix2text` descargará sus modelos.
 
 Para la salida final a PDF, la app usa `pandoc` + `xelatex`.
 
+## Configuración con `.env`
+
+Puedes copiar `.env.example` a `.env` y ajustar los valores por defecto:
+
+```bash
+cp .env.example .env
+```
+
+La prioridad de configuración es:
+
+1. Parámetros por CLI.
+2. Variables de `.env`.
+3. Valores por defecto del código.
+
 ## Uso
 
 Si no pasas `--input`, se abrirá un selector de archivo:
@@ -39,6 +53,17 @@ También acepta rango:
 ```bash
 python app.py --input /ruta/al/archivo.pdf --pages 1-2
 ```
+
+## Estructura
+
+- `app.py`: punto de entrada mínimo.
+- `pix2text_poc/config.py`: carga de `.env` y valores de configuración.
+- `pix2text_poc/cli.py`: argumentos CLI.
+- `pix2text_poc/pdf_ops.py`: validación y manejo de PDFs.
+- `pix2text_poc/ocr.py`: integración con Pix2Text y normalización de Markdown.
+- `pix2text_poc/latex.py`: conversión Markdown -> LaTeX -> PDF.
+- `pix2text_poc/runtime.py`: cachés de runtime para Pix2Text y LaTeX.
+- `pix2text_poc/main.py`: orquestación principal.
 
 ## Salida
 
