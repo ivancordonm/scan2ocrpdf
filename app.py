@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -202,7 +203,21 @@ def extract_markdown_text(bundle_dir: Path, export_result: object) -> str:
 
 def normalize_markdown(markdown_text: str) -> str:
     # Pix2Text suele exportar figuras relativas a `figures/` dentro de su carpeta de bundle.
-    return markdown_text.replace("(figures/", "(pix2text_markdown/figures/")
+    normalized = markdown_text.replace("(figures/", "(pix2text_markdown/figures/")
+
+    # Algunas salidas OCR generan macros no soportadas por LaTeX estándar.
+    # `\omicron` no existe como comando matemático y hace fallar la compilación.
+    replacements = {
+        r"\omicron": "o",
+        r"\Omicron": "O",
+    }
+    for source, target in replacements.items():
+        normalized = normalized.replace(source, target)
+
+    # Corrige restos frecuentes del OCR como `o]` dentro de modo matemático.
+    normalized = re.sub(r"\$o\]\$", r"$o$", normalized)
+    normalized = re.sub(r"\\\(o\]\\\)", r"\\(o\\)", normalized)
+    return normalized
 
 
 def save_markdown(markdown_text: str, output_dir: Path) -> Path:
@@ -258,28 +273,45 @@ def markdown_to_latex(markdown_path: Path, latex_path: Path) -> Path:
 def latex_to_pdf(latex_path: Path) -> Path:
     xelatex = require_command("xelatex")
     env = prepare_latex_cache()
-    result = subprocess.run(
-        [
-            xelatex,
-            "-interaction=nonstopmode",
-            "-halt-on-error",
-            "-output-directory",
-            str(latex_path.parent),
-            latex_path.name,
-        ],
-        cwd=latex_path.parent,
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        raise RuntimeError(f"XeLaTeX falló al generar el PDF:\n{result.stderr.strip()}")
+    with tempfile.TemporaryDirectory(prefix="pix2text-tex-") as temp_build_dir:
+        temp_build_path = Path(temp_build_dir)
+        result = subprocess.run(
+            [
+                xelatex,
+                "-interaction=nonstopmode",
+                "-halt-on-error",
+                "-output-directory",
+                str(temp_build_path),
+                latex_path.name,
+            ],
+            cwd=latex_path.parent,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
 
-    pdf_path = latex_path.with_suffix(".pdf")
-    if not pdf_path.exists():
-        raise RuntimeError("XeLaTeX terminó sin generar el PDF.")
-    return pdf_path
+        built_pdf = temp_build_path / latex_path.with_suffix(".pdf").name
+        built_log = temp_build_path / latex_path.with_suffix(".log").name
+        final_pdf = latex_path.with_suffix(".pdf")
+        final_log = latex_path.with_suffix(".log")
+
+        if built_log.exists():
+            shutil.copy2(built_log, final_log)
+
+        if result.returncode != 0:
+            compiler_output = "\n".join(
+                chunk for chunk in (result.stdout.strip(), result.stderr.strip()) if chunk
+            )
+            raise RuntimeError(
+                f"XeLaTeX falló al generar el PDF. Revisa {final_log}.\n{compiler_output}"
+            )
+
+        if not built_pdf.exists():
+            raise RuntimeError("XeLaTeX terminó sin generar el PDF.")
+
+        shutil.copy2(built_pdf, final_pdf)
+        return final_pdf
 
 
 def markdown_to_latex_and_pdf(markdown_path: Path, output_dir: Path) -> tuple[Path, Path]:
