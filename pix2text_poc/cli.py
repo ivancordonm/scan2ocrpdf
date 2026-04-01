@@ -36,4 +36,55 @@ def parse_args(settings: AppSettings) -> argparse.Namespace:
         choices=("cpu", "cuda", "gpu"),
         help="Dispositivo para Pix2Text.",
     )
+    parser.add_argument(
+        "--render-dpi",
+        type=int,
+        default=settings.render_dpi,
+        help="DPI para rasterizar las páginas del PDF antes del OCR.",
+    )
+    parser.add_argument(
+        "--no-preprocess",
+        action="store_true",
+        help="Desactiva el preprocesado de imagen antes del OCR.",
+    )
+    parser.add_argument(
+        "--preprocess-contrast",
+        type=float,
+        default=settings.preprocess_contrast,
+        help="Factor de contraste para el preprocesado.",
+    )
+    parser.add_argument(
+        "--preprocess-sharpness",
+        type=float,
+        default=settings.preprocess_sharpness,
+        help="Factor de nitidez para el preprocesado.",
+    )
+    parser.add_argument(
+        "--preprocess-median-filter",
+        type=int,
+        default=settings.preprocess_median_filter,
+        help="Tamaño del filtro de mediana. 0 desactiva.",
+    )
+    parser.add_argument(
+        "--preprocess-binarize",
+        default=settings.preprocess_binarize,
+        choices=("off", "otsu", "adaptive"),
+        help="Binarización opcional para PDFs tipo fotocopia.",
+    )
+    parser.add_argument(
+        "--preprocess-save-images",
+        action="store_true",
+        help="Guarda las páginas preprocesadas para inspección.",
+    )
+    parser.add_argument(
+        "--text-ocr-backend",
+        default=settings.text_ocr_backend,
+        choices=("auto", "paddleocr", "tesseract", "pix2text"),
+        help="Backend OCR para bloques de texto no matemático.",
+    )
+    parser.add_argument(
+        "--text-ocr-lang",
+        default=settings.text_ocr_lang,
+        help="Idioma para el OCR textual externo. Ejemplo: es, en, spa.",
+    )
     return parser.parse_args()

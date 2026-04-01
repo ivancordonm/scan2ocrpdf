@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+from dataclasses import replace
 
 from .cli import parse_args
 from .config import load_settings
@@ -17,6 +18,20 @@ from .pdf_ops import (
 def main() -> int:
     settings = load_settings()
     args = parse_args(settings)
+    effective_settings = replace(
+        settings,
+        output_dir=args.output_dir,
+        device=args.device,
+        render_dpi=args.render_dpi,
+        preprocess_enabled=not args.no_preprocess,
+        preprocess_contrast=args.preprocess_contrast,
+        preprocess_sharpness=args.preprocess_sharpness,
+        preprocess_median_filter=args.preprocess_median_filter,
+        preprocess_binarize=args.preprocess_binarize,
+        preprocess_save_images=args.preprocess_save_images or settings.preprocess_save_images,
+        text_ocr_backend=args.text_ocr_backend,
+        text_ocr_lang=args.text_ocr_lang,
+    )
     pdf_path = args.input or choose_pdf_with_dialog()
 
     if not pdf_path:
@@ -35,21 +50,23 @@ def main() -> int:
         return 1
 
     try:
-        selected_pages = resolve_selected_pages(pdf_path, args.pages, settings.max_pages)
+        selected_pages = resolve_selected_pages(pdf_path, args.pages, effective_settings.max_pages)
         output_dir = create_output_dir(args.output_dir, pdf_path)
         markdown_text = run_pix2text(
             pdf_path,
             selected_pages,
             output_dir,
             args.device,
-            settings,
+            effective_settings,
+            args.text_ocr_backend,
+            args.text_ocr_lang,
         )
         markdown_path = save_markdown(markdown_text, output_dir)
         original_pages_pdf = export_selected_pages_pdf(
             pdf_path, selected_pages, output_dir
         )
         latex_path, ocr_pdf = markdown_to_latex_and_pdf(
-            markdown_path, output_dir, settings
+            markdown_path, output_dir, effective_settings
         )
     except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)
