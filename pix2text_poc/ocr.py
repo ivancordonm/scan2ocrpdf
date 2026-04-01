@@ -6,6 +6,7 @@ from pathlib import Path
 from .config import AppSettings
 from .preprocess import preprocess_page_image, render_selected_pages
 from .runtime import prepare_runtime_cache
+from .style import maybe_apply_bold_markdown
 from .text_ocr import (
     build_text_ocr_backend,
     extract_element_image,
@@ -98,7 +99,12 @@ def apply_hybrid_text_ocr(
                 is_title=getattr(element.type, "name", "") == "TITLE",
             )
             if cleaned_text:
-                element.text = cleaned_text
+                element.text = maybe_apply_bold_markdown(
+                    cleaned_text,
+                    element_image,
+                    settings,
+                    is_title=getattr(element.type, "name", "") == "TITLE",
+                )
 
 
 def extract_markdown_text(bundle_dir: Path, export_result: object) -> str:

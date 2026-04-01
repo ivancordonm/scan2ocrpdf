@@ -26,6 +26,7 @@ Para el OCR híbrido:
 - un OCR textual externo se puede usar para bloques de texto en español.
 - el backend textual puede ser `paddleocr`, `tesseract`, `auto` o `pix2text`.
 - el PDF se rasteriza y puede preprocesarse antes del OCR, útil para fotocopias.
+- la negrita puede preservarse de forma heurística en bloques cortos.
 
 Instalación opcional para OCR textual:
 
@@ -80,6 +81,12 @@ Ejemplo para PDF tipo fotocopia:
 python app.py --input /ruta/al/archivo.pdf --pages 1-2 --render-dpi 350 --preprocess-binarize otsu
 ```
 
+Ejemplo con preservación heurística de negrita:
+
+```bash
+python app.py --input /ruta/al/archivo.pdf --pages 1-2 --bold-dark-ratio-threshold 0.24
+```
+
 ## Estructura
 
 - `app.py`: punto de entrada mínimo.
@@ -88,6 +95,7 @@ python app.py --input /ruta/al/archivo.pdf --pages 1-2 --render-dpi 350 --prepro
 - `pix2text_poc/pdf_ops.py`: validación y manejo de PDFs.
 - `pix2text_poc/preprocess.py`: renderizado y mejora de páginas antes del OCR.
 - `pix2text_poc/ocr.py`: integración con Pix2Text y normalización de Markdown.
+- `pix2text_poc/style.py`: heurísticas de preservación de estilos como negrita.
 - `pix2text_poc/text_ocr.py`: backends OCR para texto no matemático.
 - `pix2text_poc/latex.py`: conversión Markdown -> LaTeX -> PDF.
 - `pix2text_poc/runtime.py`: cachés de runtime para Pix2Text y LaTeX.

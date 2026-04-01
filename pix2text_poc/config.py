@@ -25,6 +25,9 @@ class AppSettings:
     preprocess_median_filter: int
     preprocess_binarize: str
     preprocess_save_images: bool
+    preserve_bold: bool
+    bold_dark_ratio_threshold: float
+    bold_max_words: int
     text_ocr_backend: str
     text_ocr_lang: str
     tesseract_cmd: str | None
@@ -101,6 +104,9 @@ def load_settings() -> AppSettings:
         preprocess_median_filter=_get_int_env("PREPROCESS_MEDIAN_FILTER", 0),
         preprocess_binarize=_get_env("PREPROCESS_BINARIZE", "off") or "off",
         preprocess_save_images=_get_bool_env("PREPROCESS_SAVE_IMAGES", False),
+        preserve_bold=_get_bool_env("PRESERVE_BOLD", True),
+        bold_dark_ratio_threshold=_get_float_env("BOLD_DARK_RATIO_THRESHOLD", 0.22),
+        bold_max_words=_get_int_env("BOLD_MAX_WORDS", 8),
         text_ocr_backend=_get_env("TEXT_OCR_BACKEND", "auto") or "auto",
         text_ocr_lang=_get_env("TEXT_OCR_LANG", "es") or "es",
         tesseract_cmd=_get_env("TESSERACT_CMD"),

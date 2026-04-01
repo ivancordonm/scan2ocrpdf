@@ -45,6 +45,7 @@ def parse_args(settings: AppSettings) -> argparse.Namespace:
     parser.add_argument(
         "--no-preprocess",
         action="store_true",
+        default=None,
         help="Desactiva el preprocesado de imagen antes del OCR.",
     )
     parser.add_argument(
@@ -74,7 +75,20 @@ def parse_args(settings: AppSettings) -> argparse.Namespace:
     parser.add_argument(
         "--preprocess-save-images",
         action="store_true",
+        default=None,
         help="Guarda las páginas preprocesadas para inspección.",
+    )
+    parser.add_argument(
+        "--no-preserve-bold",
+        action="store_true",
+        default=None,
+        help="Desactiva la preservación heurística de negritas en bloques cortos.",
+    )
+    parser.add_argument(
+        "--bold-dark-ratio-threshold",
+        type=float,
+        default=settings.bold_dark_ratio_threshold,
+        help="Umbral heurístico para marcar un bloque corto como negrita.",
     )
     parser.add_argument(
         "--text-ocr-backend",

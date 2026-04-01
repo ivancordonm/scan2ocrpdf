@@ -18,17 +18,30 @@ from .pdf_ops import (
 def main() -> int:
     settings = load_settings()
     args = parse_args(settings)
+    preprocess_enabled = (
+        settings.preprocess_enabled if args.no_preprocess is None else not args.no_preprocess
+    )
+    preprocess_save_images = (
+        settings.preprocess_save_images
+        if args.preprocess_save_images is None
+        else args.preprocess_save_images
+    )
+    preserve_bold = (
+        settings.preserve_bold if args.no_preserve_bold is None else not args.no_preserve_bold
+    )
     effective_settings = replace(
         settings,
         output_dir=args.output_dir,
         device=args.device,
         render_dpi=args.render_dpi,
-        preprocess_enabled=not args.no_preprocess,
+        preprocess_enabled=preprocess_enabled,
         preprocess_contrast=args.preprocess_contrast,
         preprocess_sharpness=args.preprocess_sharpness,
         preprocess_median_filter=args.preprocess_median_filter,
         preprocess_binarize=args.preprocess_binarize,
-        preprocess_save_images=args.preprocess_save_images or settings.preprocess_save_images,
+        preprocess_save_images=preprocess_save_images,
+        preserve_bold=preserve_bold,
+        bold_dark_ratio_threshold=args.bold_dark_ratio_threshold,
         text_ocr_backend=args.text_ocr_backend,
         text_ocr_lang=args.text_ocr_lang,
     )
