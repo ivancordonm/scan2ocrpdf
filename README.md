@@ -90,16 +90,16 @@ python app.py --input /ruta/al/archivo.pdf --pages 1-2 --bold-dark-ratio-thresho
 ## Estructura
 
 - `app.py`: punto de entrada mínimo.
-- `pix2text_poc/config.py`: carga de `.env` y valores de configuración.
-- `pix2text_poc/cli.py`: argumentos CLI.
-- `pix2text_poc/pdf_ops.py`: validación y manejo de PDFs.
-- `pix2text_poc/preprocess.py`: renderizado y mejora de páginas antes del OCR.
-- `pix2text_poc/ocr.py`: integración con Pix2Text y normalización de Markdown.
-- `pix2text_poc/style.py`: heurísticas de preservación de estilos como negrita.
-- `pix2text_poc/text_ocr.py`: backends OCR para texto no matemático.
-- `pix2text_poc/latex.py`: conversión Markdown -> LaTeX -> PDF.
-- `pix2text_poc/runtime.py`: cachés de runtime para Pix2Text y LaTeX.
-- `pix2text_poc/main.py`: orquestación principal.
+- `pipeline/config.py`: carga de `.env` y valores de configuración.
+- `pipeline/cli.py`: argumentos CLI.
+- `pipeline/pdf_ops.py`: validación y manejo de PDFs.
+- `pipeline/preprocess.py`: renderizado y mejora de páginas antes del OCR.
+- `pipeline/ocr.py`: integración con Pix2Text y normalización de Markdown.
+- `pipeline/style.py`: heurísticas de preservación de estilos como negrita.
+- `pipeline/text_ocr.py`: backends OCR para texto no matemático.
+- `pipeline/latex.py`: conversión Markdown -> LaTeX -> PDF.
+- `pipeline/runtime.py`: cachés de runtime para Pix2Text y LaTeX.
+- `pipeline/main.py`: orquestación principal.
 
 ## Salida
 

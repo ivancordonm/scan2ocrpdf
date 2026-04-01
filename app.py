@@ -1,4 +1,4 @@
-from pix2text_poc.main import main
+from pipeline.main import main
 
 
 if __name__ == "__main__":

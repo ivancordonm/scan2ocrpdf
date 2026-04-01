@@ -113,11 +113,11 @@ def load_settings() -> AppSettings:
         pandoc_bin=_get_env("PANDOC_BIN", "pandoc") or "pandoc",
         xelatex_bin=_get_env("XELATEX_BIN", "xelatex") or "xelatex",
         runtime_cache_dir=_get_path_env(
-            "RUNTIME_CACHE_DIR", temp_root / "pix2text_poc_cache"
+            "RUNTIME_CACHE_DIR", temp_root / "pipeline_cache"
         )
-        or (temp_root / "pix2text_poc_cache"),
+        or (temp_root / "pipeline_cache"),
         latex_cache_dir=_get_path_env(
-            "LATEX_CACHE_DIR", temp_root / "pix2text_poc_tex"
+            "LATEX_CACHE_DIR", temp_root / "pipeline_tex"
         )
-        or (temp_root / "pix2text_poc_tex"),
+        or (temp_root / "pipeline_tex"),
     )
